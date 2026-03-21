@@ -20,6 +20,8 @@ A powerful GUI application for scraping vehicle listings from OLX India API, wit
 - **Quick Links**: Double-click any listing to open it directly on OLX website
 - **Search History**: View and manage all previous searches
 - **Real-time Updates**: Automatic status updates during scraping
+- **JSON Export**: Dump the full raw API data for a search to `jsondumps/`
+- **CSV Export**: Save the current filtered/sorted table view to `csvdumps/`
 
 ## Project Structure
 
@@ -31,6 +33,8 @@ A powerful GUI application for scraping vehicle listings from OLX India API, wit
 ├── db_manager.py           # SQLite database management
 ├── constants.py            # Configuration constants
 ├── olx_listings.db         # SQLite database (auto-created)
+├── jsondumps/              # Raw JSON exports (auto-created)
+├── csvdumps/               # CSV table exports (auto-created)
 └── README.md               # This file
 ```
 
@@ -62,6 +66,8 @@ This launches the interactive GUI where you can:
 2. Click "Search & Scrape" to fetch listings
 3. Use filters and sorting to refine results
 4. Double-click any listing to open it on OLX
+5. Click "Dump JSON" to export the full raw data to `jsondumps/`
+6. Click "Export CSV" to save the current table view to `csvdumps/`
 
 ### Command-Line Scraping
 
@@ -78,6 +84,8 @@ Follow the prompts to enter a search term and automatically save results to the 
 ### Search Panel
 - **Search Term**: Enter what you're looking for
 - **Search & Scrape**: Initiates the scraping process
+- **Dump JSON**: Exports the full raw API data for the selected search to `jsondumps/{term}_{timestamp}.json`
+- **Export CSV**: Saves the current filtered/sorted table to `csvdumps/{term}_{timestamp}.csv`
 
 ### Filters & Sort Panel
 - **Title**: Search by partial keyword match (optional)
@@ -212,7 +220,6 @@ python -m playwright install chromium
 
 ## Future Enhancements
 
-- [ ] Export to CSV/Excel
 - [ ] Email notifications for price drops
 - [ ] Advanced analytics dashboard
 - [ ] Multi-location support

@@ -206,6 +206,16 @@ def filter_listings(search_id, filters=None, sort_by=None, sort_order='ASC'):
     return results
 
 
+def get_raw_data_by_search(search_id):
+    """Get the raw JSON data for all listings in a search."""
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.cursor()
+    cursor.execute('SELECT raw_data FROM listings WHERE search_id = ?', (search_id,))
+    rows = cursor.fetchall()
+    conn.close()
+    return [json.loads(row[0]) for row in rows if row[0]]
+
+
 def get_listing_by_id(listing_id):
     """Get full listing details by ID."""
     conn = sqlite3.connect(DB_NAME)
