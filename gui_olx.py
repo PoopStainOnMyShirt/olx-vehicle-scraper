@@ -1,4 +1,5 @@
 import os
+import csv
 import threading
 import json
 import tkinter as tk
@@ -6,7 +7,7 @@ from tkinter import ttk, messagebox
 import webbrowser
 
 from direct_url import run_scrape_for_term
-from db_manager import init_db, get_all_searches, get_listings_by_search, filter_listings, get_listing_by_id
+from db_manager import init_db, get_all_searches, get_listings_by_search, filter_listings, get_listing_by_id, get_raw_data_by_search
 
 
 def populate_table_from_data(table, data):
@@ -217,7 +218,53 @@ def build_gui():
 
     search_listbox.bind('<<ListboxSelect>>', on_search_select)
 
+    def dump_json():
+        if current_search_id.get() == -1:
+            messagebox.showwarning('No search', 'Please select a search first')
+            return
+        try:
+            raw = get_raw_data_by_search(current_search_id.get())
+            searches = get_all_searches()
+            search_term = next((t for sid, t, _ in searches if sid == current_search_id.get()), 'unknown')
+            dump_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'jsondumps')
+            os.makedirs(dump_dir, exist_ok=True)
+            import datetime
+            timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+            safe_term = ''.join(c if c.isalnum() or c in (' ', '-', '_') else '_' for c in search_term).strip().replace(' ', '_')
+            filename = os.path.join(dump_dir, f'{safe_term}_{timestamp}.json')
+            with open(filename, 'w', encoding='utf-8') as f:
+                json.dump(raw, f, ensure_ascii=False, indent=2)
+            messagebox.showinfo('Dump complete', f'Saved {len(raw)} listings to:\n{filename}')
+        except Exception as e:
+            messagebox.showerror('Dump failed', str(e))
+
+    def export_csv():
+        rows = data_table.get_children()
+        if not rows:
+            messagebox.showwarning('No data', 'The table is empty — nothing to export')
+            return
+        try:
+            searches = get_all_searches()
+            search_term = next((t for sid, t, _ in searches if sid == current_search_id.get()), 'unknown')
+            dump_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'csvdumps')
+            os.makedirs(dump_dir, exist_ok=True)
+            import datetime
+            timestamp = datetime.datetime.now().strftime('%Y%m%d_%H%M%S')
+            safe_term = ''.join(c if c.isalnum() or c in (' ', '-', '_') else '_' for c in search_term).strip().replace(' ', '_')
+            filename = os.path.join(dump_dir, f'{safe_term}_{timestamp}.csv')
+            col_names = ['id', 'user_name', 'description', 'created_at', 'title', 'car_body_type', 'ad_id', 'display', 'is_business']
+            with open(filename, 'w', newline='', encoding='utf-8') as f:
+                writer = csv.writer(f)
+                writer.writerow(col_names)
+                for row in rows:
+                    writer.writerow(data_table.item(row, 'values'))
+            messagebox.showinfo('Export complete', f'Saved {len(rows)} rows to:\n{filename}')
+        except Exception as e:
+            messagebox.showerror('Export failed', str(e))
+
     ttk.Button(search_frame, text='Search & Scrape', command=lambda: search_and_load(term_var.get(), status_label, data_table, search_listbox)).grid(row=0, column=2, padx=8)
+    ttk.Button(search_frame, text='Dump JSON', command=dump_json).grid(row=0, column=3, padx=8)
+    ttk.Button(search_frame, text='Export CSV', command=export_csv).grid(row=0, column=4, padx=8)
     ttk.Button(filter_frame, text='Apply Filters', command=apply_filters).grid(row=2, column=0, columnspan=7, pady=8)
 
     root.mainloop()
