@@ -69,6 +69,8 @@ This launches the interactive GUI where you can:
 5. Click "Dump JSON" to export the full raw data to `jsondumps/`
 6. Click "Export CSV" to save the current table view to `csvdumps/`
 
+[https://github.com/user-attachments/assets/0ed6581e-4f24-445d-acc2-d40b259082dd]
+
 ### Command-Line Scraping
 
 For direct scraping without GUI:
