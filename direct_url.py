@@ -10,7 +10,7 @@ async def scrape_all_olx_pages(initial_url):
     
     async with async_playwright() as p:
         browser = await p.chromium.launch(
-            headless=False, # The "Secret Sauce" for stability
+            headless=False,
             args=[
                 "--window-size=200,200", 
                 "--window-position=0,0",
